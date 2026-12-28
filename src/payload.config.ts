@@ -102,6 +102,8 @@ export default buildConfig({
     vercelBlobStorage({
       enabled: Boolean(env.BLOB_READ_WRITE_TOKEN),
       token: env.BLOB_READ_WRITE_TOKEN,
+      // Keeps the photo table the same with and without Blob, so one set of migrations fits both.
+      alwaysInsertFields: true,
       collections: { media: true },
       // Vercel refuses requests over 4.5 MB, so the browser sends photos straight to Blob.
       clientUploads: true,

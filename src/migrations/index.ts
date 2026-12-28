@@ -6,6 +6,7 @@ import * as migration_20261228_073932_hero_slides from './20261228_073932_hero_s
 import * as migration_20261228_092812_orders from './20261228_092812_orders';
 import * as migration_20261228_102307_order_item_photos from './20261228_102307_order_item_photos';
 import * as migration_20261228_112501_inventory_and_tracking from './20261228_112501_inventory_and_tracking';
+import * as migration_20261228_124145_blob_photo_fields from './20261228_124145_blob_photo_fields';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261228_112501_inventory_and_tracking.up,
     down: migration_20261228_112501_inventory_and_tracking.down,
-    name: '20261228_112501_inventory_and_tracking'
+    name: '20261228_112501_inventory_and_tracking',
+  },
+  {
+    up: migration_20261228_124145_blob_photo_fields.up,
+    down: migration_20261228_124145_blob_photo_fields.down,
+    name: '20261228_124145_blob_photo_fields'
   },
 ];
