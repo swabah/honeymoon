@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { s3Storage } from '@payloadcms/storage-s3'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { ar } from '@payloadcms/translations/languages/ar'
 import { en } from '@payloadcms/translations/languages/en'
 import { buildConfig } from 'payload'
@@ -97,6 +98,13 @@ export default buildConfig({
       collections: { media: true },
       bucket: env.S3_BUCKET ?? '',
       config: { region: env.S3_REGION, credentials: s3Credentials },
+    }),
+    vercelBlobStorage({
+      enabled: Boolean(env.BLOB_READ_WRITE_TOKEN),
+      token: env.BLOB_READ_WRITE_TOKEN,
+      collections: { media: true },
+      // Vercel refuses requests over 4.5 MB, so the browser sends photos straight to Blob.
+      clientUploads: true,
     }),
   ],
   sharp,

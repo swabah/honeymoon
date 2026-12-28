@@ -14,11 +14,16 @@ export const env = z
     S3_REGION: optional,
     S3_ACCESS_KEY_ID: optional,
     S3_SECRET_ACCESS_KEY: optional,
+    BLOB_READ_WRITE_TOKEN: optional,
     RESEND_API_KEY: optional,
     EMAIL_FROM: optional.pipe(z.email().optional()),
   })
   .refine((values) => !values.RESEND_API_KEY || values.EMAIL_FROM, {
     path: ['EMAIL_FROM'],
     message: 'Set EMAIL_FROM when RESEND_API_KEY is set',
+  })
+  .refine((values) => !(values.S3_BUCKET && values.BLOB_READ_WRITE_TOKEN), {
+    path: ['BLOB_READ_WRITE_TOKEN'],
+    message: 'Set S3_BUCKET or BLOB_READ_WRITE_TOKEN, not both',
   })
   .parse(process.env)

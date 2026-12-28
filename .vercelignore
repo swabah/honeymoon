@@ -1,0 +1,10 @@
+# When this file exists, the Vercel CLI does not read .gitignore.
+/photos
+/media
+/.next
+/.claude
+node_modules
+.env*
+!.env.example
+*.log
+*.tsbuildinfo

@@ -12,6 +12,7 @@ import { InventoryView as InventoryView_c57b2017f7d47f24e94a004fa8d6e9b5 } from 
 import { NewOrderView as NewOrderView_3f9f32aa1d360f91285cc4326b4e193f } from '@/components/admin/NewOrderView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
+import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -28,5 +29,6 @@ export const importMap = {
   "@/components/admin/InventoryView#InventoryView": InventoryView_c57b2017f7d47f24e94a004fa8d6e9b5,
   "@/components/admin/NewOrderView#NewOrderView": NewOrderView_3f9f32aa1d360f91285cc4326b4e193f,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
-  "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
+  "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
+  "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

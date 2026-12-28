@@ -46,6 +46,10 @@ Save a photo in `photos/` under one of those names, then run `bun run photos` to
 
 `<name>-detail` is the honey close up on a product page, for example `sidr-honey-detail.png`.
 
+To refresh only the homepage carousel, save the three 2:1 banners as `photos/hero-1-wide.png`,
+`photos/hero-2-wide.png` and `photos/hero-3-wide.png`, then run `bun run photos hero`.
+The importer splits each banner into two squares so they can stack on phones.
+
 ## Help pages
 
 Edit them in the admin under Help pages. Start a line with `## ` for a heading or `- ` for a list item.
@@ -83,6 +87,9 @@ On the server, put `docker-compose.prod.yml`, `Caddyfile` and a `.env` with `APP
 ```sh
 docker compose -f docker-compose.prod.yml up -d
 ```
+
+On Vercel, connect a Neon database and a public Blob store to the project, then set `PAYLOAD_SECRET` and
+`NEXT_PUBLIC_SITE_URL`. Vercel sets `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN` itself.
 
 For password reset emails, add `RESEND_API_KEY` and `EMAIL_FROM` to `.env`. The sender's domain must be verified in Resend.
 
