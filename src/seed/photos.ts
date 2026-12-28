@@ -14,6 +14,7 @@ import type { Media } from '@/payload-types'
 
 const DIR = path.resolve(process.cwd(), 'photos')
 const context = { skipRevalidate: true }
+const heroOnly = process.argv[2] === 'hero'
 
 interface Slot {
   alt: { en: string; ar: string }
@@ -38,12 +39,12 @@ const SLOTS: Record<string, Slot> = {
   'gift-honey-trio': bundle('honey-trio', 'Sidr, wildflower and natural honey jars', 'برطمانات عسل السدر والأزهار البرية والعسل الطبيعي'),
   'gift-manuka-20-pair': bundle('manuka-umf-20-pair', 'Two jars of Mānuka UMF 20+', 'برطمانان من مانوكا UMF 20+\u200e'),
   'gift-manuka-25-pair': bundle('manuka-umf-25-pair', 'Two jars of Mānuka UMF 25+', 'برطمانان من مانوكا UMF 25+\u200e'),
-  'hero-1-left': home('Honeycomb', 'قرص عسل'),
-  'hero-1-right': home('Honey close up', 'صورة مقرّبة للعسل'),
-  'hero-2-left': home('Sidr honey in the majlis', 'عسل السدر في المجلس'),
-  'hero-2-right': home('Sidr leaves', 'أوراق السدر'),
-  'hero-3-left': home('Mānuka blossom', 'زهر المانوكا'),
-  'hero-3-right': home('Mānuka honey close up', 'صورة مقرّبة لعسل المانوكا'),
+  'hero-1-left': home('Sidr and wildflower honey with honeycomb', 'عسل السدر والأزهار البرية مع قرص عسل'),
+  'hero-1-right': home('Natural honey and Mānuka UMF 20+', 'عسل طبيعي وعسل مانوكا UMF 20+\u200e'),
+  'hero-2-left': home('Sidr honey with fresh sidr leaves', 'عسل السدر مع أوراق السدر الطازجة'),
+  'hero-2-right': home('Honey, Arabic coffee and dates', 'عسل وقهوة عربية وتمر'),
+  'hero-3-left': home('Mānuka UMF 20+ with mānuka blossoms', 'عسل مانوكا UMF 20+ مع أزهار المانوكا'),
+  'hero-3-right': home('Mānuka UMF 25+ with dark amber honey', 'عسل مانوكا UMF 25+ مع عسل عنبري داكن'),
   'use-1': home('Honey for breakfast', 'عسل للفطور'),
   'use-2': home('Honey with tea', 'عسل مع الشاي'),
   'use-3': home('Honey for the majlis', 'عسل للمجلس'),
@@ -87,12 +88,14 @@ function findSlot(name: string): { key: string; position: number; grams?: number
 const payload = await getPayload({ config })
 const idOf = (value: Media | number) => (typeof value === 'object' ? value.id : value)
 
-async function saveMedia(name: string, file: string, alt: Slot['alt']): Promise<number> {
+type Half = 'left' | 'right'
+
+async function saveMedia(name: string, file: string, alt: Slot['alt'], half?: Half): Promise<number> {
   const filePath = path.join(DIR, file)
   const { docs } = await payload.find({ collection: 'media', pagination: false, depth: 0 })
   const ours = new RegExp(`^photo-${name}(-[0-9a-f]{8})?\\.webp$`)
   const existing = docs.find((doc) => doc.filename && ours.test(doc.filename))
-  const data = await sharpFile(filePath, name)
+  const data = await sharpFile(filePath, name, half)
   const saved = existing
     ? await payload.update({ collection: 'media', id: existing.id, data: { alt: alt.en }, file: data, overwriteExistingFiles: true, locale: 'en', context })
     : await payload.create({ collection: 'media', data: { alt: alt.en }, file: data, locale: 'en', context })
@@ -101,9 +104,15 @@ async function saveMedia(name: string, file: string, alt: Slot['alt']): Promise<
 }
 
 /** Image generators export very large PNG files. WebP keeps the look at a fraction of the size. */
-async function sharpFile(filePath: string, name: string) {
+async function sharpFile(filePath: string, name: string, half?: Half) {
   const { default: sharp } = await import('sharp')
-  const data = await sharp(filePath)
+  const image = sharp(filePath)
+  if (half) {
+    const { width, height } = await image.metadata()
+    if (width !== height * 2) throw new Error(`Expected a 2:1 hero image: ${filePath}`)
+    image.extract({ left: half === 'left' ? 0 : height, top: 0, width: height, height })
+  }
+  const data = await image
     .resize(2000, 2500, { fit: 'inside', withoutEnlargement: true })
     .webp({ quality: 88 })
     .toBuffer()
@@ -113,7 +122,9 @@ async function sharpFile(filePath: string, name: string) {
 }
 
 // Oldest first, so when "hero.webp" and "hero.png" both exist the newest one ends up on the site.
-const images = (await readdir(DIR)).filter((file) => /\.(png|jpe?g|webp|avif)$/i.test(file))
+const images = (await readdir(DIR)).filter((file) =>
+  /\.(png|jpe?g|webp|avif)$/i.test(file) && (!heroOnly || /^hero-[1-3]-(wide|left|right)\./.test(file)),
+)
 const dated = await Promise.all(
   images.map(async (file) => ({ file, time: (await stat(path.join(DIR, file))).mtimeMs })),
 )
@@ -126,6 +137,15 @@ const byName: Record<string, number> = {}
 
 for (const file of files) {
   const { name } = path.parse(file)
+  // Split before resizing so each half retains its full resolution on portrait screens.
+  const wide = /^(hero-[1-3])-wide$/.exec(name)
+  if (wide) {
+    for (const half of ['left', 'right'] as const) {
+      const key = `${wide[1]}-${half}`
+      byName[key] = await saveMedia(key, file, SLOTS[key]!.alt, half)
+    }
+    continue
+  }
   const match = findSlot(name)
   const slot = match && SLOTS[match.key]
   if (!match || !slot) {
@@ -194,6 +214,14 @@ const heroPhotos = (index: number) =>
     })
     .filter((id) => id !== undefined)
 const slides = oldSlides.length > 0 ? oldSlides : MORE_SLIDES.map(({ en }) => ({ title: en }))
+const otherSections = heroOnly ? {} : {
+  uses: {
+    ...homepage.uses,
+    cards: homepage.uses?.cards?.map((card, index) => ({ ...card, image: homePhotos[`use-${index + 1}`] ?? card.image })),
+  },
+  story: { ...homepage.story, image: homePhotos.story ?? homepage.story?.image },
+  corporate: { ...homepage.corporate, image: homePhotos.corporate ?? homepage.corporate?.image },
+}
 await payload.updateGlobal({
   slug: 'homepage',
   locale: 'en',
@@ -205,12 +233,7 @@ await payload.updateGlobal({
       images: heroPhotos(0),
       slides: slides.map((slide, index) => ({ ...slide, images: heroPhotos(index + 1) })),
     },
-    uses: {
-      ...homepage.uses,
-      cards: homepage.uses?.cards?.map((card, index) => ({ ...card, image: homePhotos[`use-${index + 1}`] ?? card.image })),
-    },
-    story: { ...homepage.story, image: homePhotos.story ?? homepage.story?.image },
-    corporate: { ...homepage.corporate, image: homePhotos.corporate ?? homepage.corporate?.image },
+    ...otherSections,
   } as never,
 })
 
@@ -226,5 +249,5 @@ if (oldSlides.length === 0) {
   })
 }
 
-payload.logger.info(`Added ${files.length} photos. If the site is already running in production, save any page in the admin to refresh it.`)
+payload.logger.info(`Added ${Object.keys(byName).length} photos. If the site is already running in production, save any page in the admin to refresh it.`)
 process.exit(0)
