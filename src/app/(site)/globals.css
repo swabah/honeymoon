@@ -103,6 +103,25 @@
   }
 }
 
+/* Fade only the unoccupied edges of the contained square. On wide screens
+   the two squares can be narrower than their columns, and on phones they stack. */
+.hero-studio-half {
+  container-type: size;
+
+  img {
+    mask-image:
+      linear-gradient(to right, black 70cqmin, transparent 100cqmin),
+      linear-gradient(to bottom, black 82cqmin, transparent 100cqmin);
+    mask-composite: intersect;
+  }
+
+  &:last-child img {
+    mask-image:
+      linear-gradient(to left, black 70cqmin, transparent 100cqmin),
+      linear-gradient(to top, black 82cqmin, transparent 100cqmin);
+  }
+}
+
 @utility hero-title {
   @apply text-[clamp(2.25rem,4vw,4rem)];
   line-height: var(--display-leading, 1.08);

@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { useRef, useState } from 'react'
 
 import type { Photo } from '@/lib/catalog'
+import { heroImageUrl } from '@/lib/hero'
 
 import { ArrowLink } from './ArrowLink'
 import { Emphasis } from './Emphasis'
@@ -66,9 +67,9 @@ export function Hero({ slides, buttonLabel }: { slides: HeroSlide[]; buttonLabel
               className="col-start-1 row-start-1 grid min-h-0 auto-rows-fr bg-forest-deep landscape:auto-cols-fr landscape:grid-flow-col"
             >
               {slide.photos.map((photo, half) => (
-                <div key={photo.url} className="relative">
+                <div key={photo.url} className={studio ? 'hero-studio-half relative' : 'relative'}>
                   <Image
-                    src={photo.url}
+                    src={heroImageUrl(photo.url)}
                     alt={photo.alt}
                     fill
                     sizes={sizes}

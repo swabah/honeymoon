@@ -16,6 +16,9 @@ The Mānuka jars come in one weight each, so their first photo is also their wei
 
 ## 1. Home banner
 
+For the current wide studio banners, use [the studio background prompts](HERO.md).
+The individual square prompts below are for the earlier layout.
+
 Three slides. Each one is two square photos that touch in the middle: a jar from the shop on the left, its honey or
 plant on the right. On phones the left photo sits on top of the right one.
 
