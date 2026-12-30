@@ -2,7 +2,7 @@
 
 @theme {
   --font-sans: var(--font-geist), var(--font-plex), system-ui, sans-serif;
-  --font-display: var(--font-instrument), var(--font-messiri), serif;
+  --font-display: var(--font-dm-serif-accents), var(--font-dm-serif), var(--font-messiri), serif;
 
   /* From the Honeymoon logo: leaf green, honey yellow. */
   --color-forest: #14342a;

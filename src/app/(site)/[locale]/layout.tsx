@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { El_Messiri, Geist, IBM_Plex_Sans_Arabic, Instrument_Serif } from 'next/font/google'
+import { DM_Serif_Display, El_Messiri, Geist, IBM_Plex_Sans_Arabic } from 'next/font/google'
+import localFont from 'next/font/local'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
@@ -16,15 +17,28 @@ import { routing } from '@/i18n/routing'
 import { getSettings } from '@/lib/catalog'
 import { siteUrl } from '@/lib/seo'
 
-// Latin letters use Instrument Serif and Geist. Neither has Arabic letters, so each has an Arabic partner.
+// Latin letters use DM Serif Display and Geist. Neither has Arabic letters, so each has an Arabic partner.
 // The generated fallbacks are off: they would catch Arabic letters before the partner does.
-const instrument = Instrument_Serif({
+const dmSerif = DM_Serif_Display({
   weight: '400',
   style: ['normal', 'italic'],
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-instrument',
+  subsets: ['latin'],
+  variable: '--font-dm-serif',
   display: 'swap',
   adjustFontFallback: false,
+})
+// The accented letters of the same font. Chrome otherwise builds the ā in Mānuka from two parts and puts the
+// line in the wrong place, so this comes first in the font list.
+const dmSerifAccents = localFont({
+  src: [
+    { path: '../../../fonts/dm-serif-display-latin-ext.woff2', weight: '400', style: 'normal' },
+    { path: '../../../fonts/dm-serif-display-latin-ext-italic.woff2', weight: '400', style: 'italic' },
+  ],
+  variable: '--font-dm-serif-accents',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0100-024F' }],
 })
 const geist = Geist({
   subsets: ['latin', 'latin-ext'],
@@ -75,7 +89,7 @@ export default async function SiteLayout({ children, params }: Props & { childre
     <html
       lang={locale}
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      className={`${instrument.variable} ${geist.variable} ${messiri.variable} ${plex.variable}`}
+      className={`${dmSerif.variable} ${dmSerifAccents.variable} ${geist.variable} ${messiri.variable} ${plex.variable}`}
     >
       <body className="flex min-h-dvh flex-col font-sans">
         <NextIntlClientProvider>

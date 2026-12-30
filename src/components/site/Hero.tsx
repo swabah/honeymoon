@@ -95,13 +95,13 @@ export function Hero({ slides, buttonLabel }: { slides: HeroSlide[]; buttonLabel
       })}
 
       {slides.length > 1 && (
-        <div className="absolute inset-x-0 bottom-9 flex items-center justify-center gap-2 lg:bottom-12 portrait:inset-x-auto portrait:bottom-20 portrait:left-5 portrait:gap-1">
+        <div className="absolute inset-x-0 bottom-9 flex items-center justify-center gap-2 lg:bottom-12 portrait:max-lg:bottom-6">
           <span aria-live="polite" className="font-medium tabular-nums">
             <bdi dir="ltr">
               {current + 1} / {slides.length}
             </bdi>
           </span>
-          <span aria-hidden className="mx-1 h-0.5 w-28 bg-white/30 portrait:max-sm:hidden">
+          <span aria-hidden className="mx-1 h-0.5 w-28 bg-white/30 portrait:max-lg:hidden">
             <span
               className="block h-full bg-white transition-[width] duration-700 ease-out-soft"
               style={{ width: `${((current + 1) / slides.length) * 100}%` }}
@@ -111,7 +111,7 @@ export function Hero({ slides, buttonLabel }: { slides: HeroSlide[]; buttonLabel
             type="button"
             aria-label={t('previous')}
             onClick={() => move(-1)}
-            className="icon-btn -me-3"
+            className="icon-btn -me-3 portrait:max-lg:-order-1 portrait:max-lg:me-0"
           >
             <ChevronLeft className="size-5 rtl:-scale-x-100" strokeWidth={2} aria-hidden />
           </button>

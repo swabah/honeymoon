@@ -42,22 +42,23 @@ export async function Listing({
       <div className="wrap pb-11 lg:pb-16">
         <h1 className="page-title pt-2 lg:pt-6">{title}</h1>
         {text && <p className="mt-3 max-w-xl text-muted">{text}</p>}
-        <nav aria-label={nav('shop')} className="mt-6 lg:mt-8">
-          <ul className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
-            {tabs.map((tab) => (
-              <li key={tab.href} className="shrink-0">
-                <Link
-                  href={tab.href}
-                  aria-current={tab.href === path ? 'page' : undefined}
-                  className="pill aria-[current=page]:bg-forest-deep aria-[current=page]:text-white"
-                >
-                  {tab.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <SortableGrid key={path} items={items} />
+        <SortableGrid key={path} items={items}>
+          <nav aria-label={nav('shop')} className="min-w-0">
+            <ul className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
+              {tabs.map((tab) => (
+                <li key={tab.href} className="shrink-0">
+                  <Link
+                    href={tab.href}
+                    aria-current={tab.href === path ? 'page' : undefined}
+                    className="pill aria-[current=page]:bg-forest-deep aria-[current=page]:text-white"
+                  >
+                    {tab.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </SortableGrid>
       </div>
     </>
   )
